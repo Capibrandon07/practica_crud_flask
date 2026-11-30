@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Estudiantes{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Estudiantes</h1>
+  <a class="btn btn-success" href="{{ url_for('crear_estudiante') }}">Nuevo</a>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-5">
+    <input class="form-control" name="q" value="{{ busqueda }}"
+           placeholder="Buscar por apellido o correo">
+  </div>
+  <div class="col-md-4">
+    <select class="form-select" name="carrera">
+      <option value="">Todas las carreras</option>
+      {% for c in carreras %}
+      <option value="{{ c.id }}" {% if c.id == carrera_id %}selected{% endif %}>{{ c.nombre }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-3">
+    <button type="submit" class="btn btn-primary">Buscar</button>
+    <a class="btn btn-outline-secondary" href="{{ url_for('listar_estudiantes') }}">Limpiar</a>
+  </div>
+</form>
+
+<div class="table-responsive">
+  <table class="table table-striped table-bordered bg-white align-middle">
+    <thead>
+      <tr><th>Apellido</th><th>Nombre</th><th>Correo</th><th>Carrera</th><th>Acciones</th></tr>
+    </thead>
+    <tbody>
+      {% for e in estudiantes %}
+      <tr>
+        <td>{{ e.apellido }}</td>
+        <td>{{ e.nombre }}</td>
+        <td>{{ e.correo }}</td>
+        <td>{{ e.carrera }}</td>
+        <td class="text-nowrap">
+          <a class="btn btn-sm btn-warning" href="{{ url_for('editar_estudiante', id=e.id) }}">Editar</a>
+          <form class="d-inline" method="post" action="{{ url_for('eliminar_estudiante', id=e.id) }}"
+                onsubmit="return confirm('¿Eliminar este estudiante?');">
+            <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" class="text-center">No se encontraron estudiantes.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<p class="text-muted">{{ total }} resultado(s). Página {{ pagina }} de {{ total_paginas }}.</p>
+
+{% if total_paginas > 1 %}
+<nav aria-label="Paginación">
+  <ul class="pagination">
+    <li class="page-item {% if pagina == 1 %}disabled{% endif %}">
+      <a class="page-link" href="{{ url_for('listar_estudiantes', q=busqueda, carrera=carrera_id, pagina=pagina - 1) }}">Anterior</a>
+    </li>
+    {% for n in range(1, total_paginas + 1) %}
+    <li class="page-item {% if n == pagina %}active{% endif %}">
+      <a class="page-link" href="{{ url_for('listar_estudiantes', q=busqueda, carrera=carrera_id, pagina=n) }}">{{ n }}</a>
+    </li>
+    {% endfor %}
+    <li class="page-item {% if pagina == total_paginas %}disabled{% endif %}">
+      <a class="page-link" href="{{ url_for('listar_estudiantes', q=busqueda, carrera=carrera_id, pagina=pagina + 1) }}">Siguiente</a>
+    </li>
+  </ul>
+</nav>
+{% endif %}
+{% endblock %}

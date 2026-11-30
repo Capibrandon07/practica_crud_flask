@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}{{ titulo }}{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">{{ titulo }}</h1>
+<form method="post" class="card card-body" novalidate>
+  <div class="mb-3">
+    <label class="form-label" for="nombre">Nombre *</label>
+    <input class="form-control" id="nombre" name="nombre" maxlength="80" required
+           value="{{ estudiante.nombre }}">
+  </div>
+  <div class="mb-3">
+    <label class="form-label" for="apellido">Apellido *</label>
+    <input class="form-control" id="apellido" name="apellido" maxlength="80" required
+           value="{{ estudiante.apellido }}">
+  </div>
+  <div class="mb-3">
+    <label class="form-label" for="correo">Correo *</label>
+    <input type="email" class="form-control" id="correo" name="correo" maxlength="120" required
+           value="{{ estudiante.correo }}">
+  </div>
+  <div class="mb-3">
+    <label class="form-label" for="carrera_id">Carrera *</label>
+    <select class="form-select" id="carrera_id" name="carrera_id" required>
+      <option value="">Seleccione una carrera</option>
+      {% for c in carreras %}
+      <option value="{{ c.id }}"
+        {% if c.id|string == estudiante.carrera_id|string %}selected{% endif %}>{{ c.nombre }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div>
+    <button type="submit" class="btn btn-primary">Guardar</button>
+    <a class="btn btn-secondary" href="{{ url_for('listar_estudiantes') }}">Cancelar</a>
+  </div>
+</form>
+{% endblock %}
